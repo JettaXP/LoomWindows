@@ -444,15 +444,19 @@ enum LoomFormatters {
     private static let lock = NSLock()
     private static var numberCache = BoundedCache<NumberKey, NumberFormatter>()
     private static var dateCache = BoundedCache<DateKey, DateFormatter>()
+    #if !os(Windows)
     private static var durationCache = BoundedCache<Locale, DateComponentsFormatter>()
+    #endif
     private static var isoCache = BoundedCache<ISOKey, ISO8601DateFormatter>()
 
     @available(macOS 10.15, *)
     private enum Modern {
         static let units: [UnitInformationStorage] = [.bytes, .kilobytes, .megabytes, .gigabytes, .terabytes, .petabytes]
         static let powers: [Double] = [1, 1_000, 1_000_000, 1_000_000_000, 1_000_000_000_000, 1_000_000_000_000_000]
+        #if !os(Windows)
         static var relativeCache = BoundedCache<LocaleZoneKey, RelativeDateTimeFormatter>()
         static var fileSizeCache = BoundedCache<Locale, MeasurementFormatter>()
+        #endif
     }
 
     static func formatNumber(_ number: NSNumber, locale: Locale, currencyCode: String?, maxFractionDigits: Int?) -> String? {
@@ -496,6 +500,11 @@ enum LoomFormatters {
 
     @available(macOS 10.15, *)
     static func formatRelativeDate(_ date: Date, relativeTo reference: Date, locale: Locale, timeZone: TimeZone) -> String {
+        #if os(Windows)
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        return Date.AnchoredRelativeFormatStyle(anchor: date, presentation: .numeric, unitsStyle: .wide, locale: locale, calendar: calendar).format(reference)
+        #else
         let key = LocaleZoneKey(locale: locale, timeZone: timeZone)
         lock.lock()
         defer { lock.unlock() }
@@ -508,12 +517,17 @@ enum LoomFormatters {
             return f
         }
         return formatter.localizedString(for: date, relativeTo: reference)
+        #endif
     }
 
     @available(macOS 10.15, *)
     static func formatFileSize(_ value: Double, locale: Locale) -> String {
         let exponent = value >= 1 ? min(Modern.units.count - 1, Int(log10(value) / 3)) : 0
         let measurement = Measurement(value: value / Modern.powers[exponent], unit: Modern.units[exponent])
+        #if os(Windows)
+        let number = measurement.value.formatted(.number.precision(.fractionLength(0...1)).locale(locale))
+        return number + " " + measurement.unit.symbol
+        #else
         lock.lock()
         defer { lock.unlock() }
         let formatter = Modern.fileSizeCache.value(for: locale) {
@@ -524,9 +538,13 @@ enum LoomFormatters {
             return f
         }
         return formatter.string(from: measurement)
+        #endif
     }
 
     static func formatDuration(_ seconds: Double, locale: Locale) -> String? {
+        #if os(Windows)
+        return Duration.UnitsFormatStyle(allowedUnits: [.days, .hours, .minutes, .seconds], width: .abbreviated, maximumUnitCount: 2).locale(locale).format(.seconds(seconds))
+        #else
         lock.lock()
         defer { lock.unlock() }
         let formatter = durationCache.value(for: locale) {
@@ -540,6 +558,7 @@ enum LoomFormatters {
             return f
         }
         return formatter.string(from: seconds)
+        #endif
     }
 
     static func formatISO8601(_ date: Date, in zone: TimeZone, fractionalSeconds: Bool) -> String {
