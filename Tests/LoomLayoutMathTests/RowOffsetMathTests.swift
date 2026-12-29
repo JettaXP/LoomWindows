@@ -65,11 +65,16 @@ final class RowOffsetMathTests: XCTestCase {
 #if canImport(Accelerate)
     func testRefillMatchesAppleAccelerate() throws {
         guard #available(macOS 10.15, *) else { throw XCTSkip("The array-based Accelerate oracle requires macOS 10.15.") }
+        let thresholdHeights: [Double] = [0, -0.0, 0.125, Double(0.25).nextDown, 0.25, Double(0.25).nextUp, 0.5, -2, 32]
+        let generatedHeights: [Double] = (0..<257).map { (index: Int) -> Double in
+            if index % 5 == 0 { return 0 }
+            return Double((index * 17) % 113) + 0.5
+        }
         let samples: [[Double]] = [
             [10],
             [10, 20, 30],
-            [0, -0.0, 0.125, 0.25.nextDown, 0.25, 0.25.nextUp, 0.5, -2, 32],
-            (0..<257).map { $0 % 5 == 0 ? 0 : Double(($0 * 17) % 113) + 0.5 },
+            thresholdHeights,
+            generatedHeights,
         ]
         for heights in samples {
             for estimate in [7.5, 44.0] {
