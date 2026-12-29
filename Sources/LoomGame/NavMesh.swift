@@ -1,5 +1,9 @@
 import Foundation
+#if os(Windows)
+import LoomSIMD
+#else
 import simd
+#endif
 
 public final class LoomNavMesh {
     public static let maxPolygons = 4096, maxPolygonPoints = 16

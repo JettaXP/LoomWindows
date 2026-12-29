@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(simd)
 import simd
+#endif
 
 public struct LoomTileRect: Equatable {
     public var x: Int, y: Int, width: Int, height: Int

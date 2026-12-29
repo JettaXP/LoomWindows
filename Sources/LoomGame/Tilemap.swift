@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(simd)
 import simd
+#endif
 
 public enum LoomTileCollision: UInt8, Equatable {
     case none = 0, solid, oneWay, slopeRight, slopeLeft, custom

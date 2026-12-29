@@ -1,5 +1,9 @@
 import XCTest
+#if os(Windows)
+import LoomSIMD
+#else
 import simd
+#endif
 @testable import LoomGame
 
 final class PathfindingTests: XCTestCase {
