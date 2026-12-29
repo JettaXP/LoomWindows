@@ -161,11 +161,12 @@ final class FormattingPortabilityTests: XCTestCase {
                     formatter.maximumFractionDigits = 1
                     expected = try XCTUnwrap(formatter.string(from: NSNumber(value: count))) + " " + unit.symbol
                     #else
+                    let measurement = Measurement<UnitInformationStorage>(value: count, unit: unit)
                     let formatter = MeasurementFormatter()
                     formatter.locale = environment.loomLocale
                     formatter.unitOptions = .providedUnit
                     formatter.numberFormatter.maximumFractionDigits = 1
-                    expected = formatter.string(from: Measurement(value: count, unit: unit))
+                    expected = formatter.string(from: measurement)
                     #endif
                     XCTAssertEqual(Self.evaluate(.formatFileSize, [.double(bytes)], environment: environment), .string(expected), "\(locale): \(bytes)")
                 }
