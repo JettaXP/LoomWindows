@@ -1,5 +1,9 @@
 import LoomWireBytes
+#if os(Windows)
+import Crypto
+#else
 import CommonCrypto
+#endif
 import Foundation
 
 extension Builtin {
@@ -295,6 +299,9 @@ extension VM {
     }
 
     private static func sha256(_ text: String) -> [UInt8] {
+        #if os(Windows)
+        return Array(SHA256.hash(data: Data(text.utf8)))
+        #else
         var copy = text
         var digest = [UInt8](repeating: 0, count: Int(CC_SHA256_DIGEST_LENGTH))
         copy.withUTF8 { input in
@@ -303,6 +310,7 @@ extension VM {
             }
         }
         return digest
+        #endif
     }
 
     private static func hexadecimal(_ bytes: [UInt8]) -> String {

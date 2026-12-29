@@ -1,6 +1,18 @@
 // swift-tools-version:5.9
 import PackageDescription
 
+#if os(Windows)
+let windowsPackages: [Package.Dependency] = [
+    .package(url: "https://github.com/apple/swift-crypto.git", revision: "df01f95c89b1e93435419ed15ffd51c9d98293db"),
+]
+let windowsCoreDependencies: [Target.Dependency] = [
+    .product(name: "Crypto", package: "swift-crypto", condition: .when(platforms: [.windows])),
+]
+#else
+let windowsPackages: [Package.Dependency] = []
+let windowsCoreDependencies: [Target.Dependency] = []
+#endif
+
 let package = Package(
     name: "Loom",
     platforms: [.macOS(.v10_13)],
@@ -29,6 +41,7 @@ let package = Package(
         .library(name: "LoomAudio", targets: ["LoomAudio"]),
         .executable(name: "loomc", targets: ["loomc"]),
     ],
+    dependencies: windowsPackages,
     targets: [
         .target(name: "LoomBenchSupport"),
         .target(name: "LoomAtomic"),
@@ -37,7 +50,7 @@ let package = Package(
         .target(name: "LoomLayoutMath"),
         .target(name: "LoomGame", dependencies: [.target(name: "LoomSIMD", condition: .when(platforms: [.windows]))]),
         .target(name: "LoomTiledImport", dependencies: ["LoomGame", "LoomWireBytes"], linkerSettings: [.linkedLibrary("z")]),
-        .target(name: "LoomCore", dependencies: ["LoomAtomic", "LoomGame", "LoomWireBytes", .target(name: "LoomSIMD", condition: .when(platforms: [.windows])), .target(name: "LoomGeometry", condition: .when(platforms: [.windows])), .target(name: "LoomLayoutMath", condition: .when(platforms: [.windows]))]),
+        .target(name: "LoomCore", dependencies: ["LoomAtomic", "LoomGame", "LoomWireBytes", .target(name: "LoomSIMD", condition: .when(platforms: [.windows])), .target(name: "LoomGeometry", condition: .when(platforms: [.windows])), .target(name: "LoomLayoutMath", condition: .when(platforms: [.windows]))] + windowsCoreDependencies),
         .target(name: "LoomCompiler", dependencies: ["LoomCore", "LoomGame", "LoomTiledImport"], resources: [.copy("Docs")]),
         .target(name: "LoomUI", dependencies: ["LoomCore", "LoomAtomic"]),
         .target(name: "LoomNavigation"),
@@ -76,6 +89,7 @@ let package = Package(
         .testTarget(name: "LoomSIMDTests", dependencies: ["LoomSIMD"]),
         .testTarget(name: "LoomGeometryTests", dependencies: ["LoomGeometry"]),
         .testTarget(name: "LoomLayoutMathTests", dependencies: ["LoomLayoutMath"]),
+        .testTarget(name: "LoomCorePortabilityTests", dependencies: ["LoomCore"]),
         .testTarget(name: "LoomGameTests", dependencies: ["LoomGame", "LoomBenchSupport", "LoomTiledImport", .target(name: "LoomSIMD", condition: .when(platforms: [.windows]))]),
         .testTarget(name: "LoomTests", dependencies: ["LoomCore", "LoomCompiler", "LoomTools"]),
         .testTarget(name: "LoomUITests", dependencies: ["LoomCore", "LoomCompiler", "LoomUI", "LoomTools", "LoomFuzz"]),
