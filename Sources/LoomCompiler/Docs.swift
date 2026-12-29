@@ -5,7 +5,11 @@ public enum LoomDocs {
     public static let index = ["start", "state", "language", "layout", "lists", "overlays", "input", "accessibility", "controls", "views", "text", "theme", "surface", "animation", "testing", "troubleshooting", "stdlib", "recipes", "screens", "agents", "metrics", "effect-metrics", "hosting", "hosting-surfaces", "specialised", "shaders", "physics", "scene3d", "glyphs3d", "game", "audio"]
     public static let generatedTopics = ["prelude", "reference", "libraries"]
     public static let pages: [String] = {
+#if os(Windows)
+        let files = Set((LoomCompilerResources.bundle.urls(forResourcesWithExtension: "md", subdirectory: "Docs") ?? []).map { ($0 as URL).deletingPathExtension().lastPathComponent })
+#else
         let files = Set((LoomCompilerResources.bundle.urls(forResourcesWithExtension: "md", subdirectory: "Docs") ?? []).map { $0.deletingPathExtension().lastPathComponent })
+#endif
         return index.filter { files.contains($0) } + files.subtracting(index).sorted()
     }()
     public static var topics: [String] { pages + generatedTopics + hostTopics }
