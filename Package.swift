@@ -37,7 +37,7 @@ let package = Package(
         .target(name: "LoomLayoutMath"),
         .target(name: "LoomGame", dependencies: [.target(name: "LoomSIMD", condition: .when(platforms: [.windows]))]),
         .target(name: "LoomTiledImport", dependencies: ["LoomGame", "LoomWireBytes"], linkerSettings: [.linkedLibrary("z")]),
-        .target(name: "LoomCore", dependencies: ["LoomAtomic", "LoomGame", "LoomWireBytes", .target(name: "LoomGeometry", condition: .when(platforms: [.windows])), .target(name: "LoomLayoutMath", condition: .when(platforms: [.windows]))]),
+        .target(name: "LoomCore", dependencies: ["LoomAtomic", "LoomGame", "LoomWireBytes", .target(name: "LoomSIMD", condition: .when(platforms: [.windows])), .target(name: "LoomGeometry", condition: .when(platforms: [.windows])), .target(name: "LoomLayoutMath", condition: .when(platforms: [.windows]))]),
         .target(name: "LoomCompiler", dependencies: ["LoomCore", "LoomGame", "LoomTiledImport"], resources: [.copy("Docs")]),
         .target(name: "LoomUI", dependencies: ["LoomCore", "LoomAtomic"]),
         .target(name: "LoomNavigation"),

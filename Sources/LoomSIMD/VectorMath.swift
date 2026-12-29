@@ -2,6 +2,12 @@
     (a * b).sum()
 }
 
+@inlinable public func simd_cross(_ a: SIMD3<Float>, _ b: SIMD3<Float>) -> SIMD3<Float> {
+    SIMD3(a.y * b.z - a.z * b.y,
+          a.z * b.x - a.x * b.z,
+          a.x * b.y - a.y * b.x)
+}
+
 @inlinable public func simd_length_squared<V: SIMD>(_ value: V) -> Float where V.Scalar == Float {
     simd_dot(value, value)
 }

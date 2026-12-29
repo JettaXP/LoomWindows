@@ -21,6 +21,21 @@ final class VectorMathTests: XCTestCase {
         XCTAssertEqual(LoomSIMD.simd_distance(a, b), 7)
     }
 
+    func testCrossProduct() {
+        let x = SIMD3<Float>(1, 0, 0), y = SIMD3<Float>(0, 1, 0), z = SIMD3<Float>(0, 0, 1)
+        XCTAssertEqual(LoomSIMD.simd_cross(x, y), z)
+        XCTAssertEqual(LoomSIMD.simd_cross(y, x), -z)
+        XCTAssertEqual(LoomSIMD.simd_cross(y, z), x)
+        XCTAssertEqual(LoomSIMD.simd_cross(z, x), y)
+        let a = SIMD3<Float>(2, -3, 4), b = SIMD3<Float>(-5, 6, 7)
+        let cross = LoomSIMD.simd_cross(a, b)
+        XCTAssertEqual(cross, SIMD3(-45, -34, -3))
+        XCTAssertEqual(LoomSIMD.simd_dot(cross, a), 0)
+        XCTAssertEqual(LoomSIMD.simd_dot(cross, b), 0)
+        XCTAssertEqual(LoomSIMD.simd_cross(a, a), .zero)
+        XCTAssertEqual(LoomSIMD.simd_cross(a, .zero), .zero)
+    }
+
     func testNormalization() {
         let result = LoomSIMD.simd_normalize(SIMD2<Float>(3, 4))
         XCTAssertEqual(result.x, 0.6, accuracy: 1e-6)
@@ -64,6 +79,8 @@ final class VectorMathTests: XCTestCase {
             let a = SIMD3<Float>(x, Float(index % 37) - 18, Float(index % 13) * 0.25)
             let b = SIMD3<Float>(Float(index % 19) - 9, -x, Float(index % 29) - 14)
             let tolerance: Float = 1e-5
+            let cross = LoomSIMD.simd_cross(a, b), expectedCross = simd.simd_cross(a, b)
+            for lane in 0..<3 { XCTAssertEqual(cross[lane], expectedCross[lane], accuracy: max(1, abs(expectedCross[lane])) * tolerance) }
             XCTAssertEqual(LoomSIMD.simd_dot(a, b), simd.simd_dot(a, b), accuracy: max(1, abs(simd.simd_dot(a, b))) * tolerance)
             XCTAssertEqual(LoomSIMD.simd_length_squared(a), simd.simd_length_squared(a), accuracy: max(1, simd.simd_length_squared(a)) * tolerance)
             XCTAssertEqual(LoomSIMD.simd_length(a), simd.simd_length(a), accuracy: max(1, simd.simd_length(a)) * tolerance)

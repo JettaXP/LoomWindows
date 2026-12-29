@@ -1,5 +1,9 @@
 import Foundation
+#if os(Windows)
+import LoomSIMD
+#else
 import simd
+#endif
 
 public struct LoomPhysicsMaterial {
     public var density: Float
