@@ -1,5 +1,5 @@
 import XCTest
-import LoomCompiler
+@testable import LoomCompiler
 
 final class CompletionCacheTests: XCTestCase {
     func testCompletionSymbolCacheUsesExactSourcePositionsAndRefreshesAfterEdits() throws {

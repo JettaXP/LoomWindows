@@ -28,6 +28,7 @@ let package = Package(
         .library(name: "LoomBenchSupport", targets: ["LoomBenchSupport"]),
         .library(name: "LoomCore", targets: ["LoomCore"]),
         .library(name: "LoomCompiler", targets: ["LoomCompiler"]),
+        .library(name: "LoomTiledImport", targets: ["LoomTiledImport"]),
         .library(name: "LoomUI", targets: ["LoomUI"]),
         .library(name: "LoomNavigation", targets: ["LoomNavigation"]),
         .library(name: "LoomTools", targets: ["LoomTools"]),
