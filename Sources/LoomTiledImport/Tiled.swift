@@ -1,7 +1,11 @@
 import Foundation
 import LoomGame
 import LoomWireBytes
+#if os(Windows)
+import LoomSIMD
+#else
 import simd
+#endif
 
 public enum LoomTiled {
     public static let maxBytes = 8 << 20

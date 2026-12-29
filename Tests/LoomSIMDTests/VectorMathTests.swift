@@ -67,6 +67,8 @@ final class VectorMathTests: XCTestCase {
         XCTAssertEqual(LoomSIMD.simd_min(a, b), SIMD3(-4, -7, 5))
         XCTAssertEqual(LoomSIMD.simd_max(a, b), SIMD3(2, 3, .infinity))
         XCTAssertEqual(LoomSIMD.simd_clamp(SIMD3<Float>(-10, 4, 20), SIMD3(0, 2, 3), SIMD3(8, 9, 10)), SIMD3(0, 4, 10))
+        XCTAssertEqual(LoomSIMD.simd_clamp(SIMD2<Float>(-0.5, 1.5), SIMD2(repeating: 0), SIMD2(repeating: 1)), SIMD2(0, 1))
+        XCTAssertEqual(LoomSIMD.simd_clamp(SIMD2<Float>(0.25, 0.75), SIMD2(repeating: 0), SIMD2(repeating: 1)), SIMD2(0.25, 0.75))
         XCTAssertEqual(LoomSIMD.simd_min(SIMD2<Float>(.nan, 3), SIMD2(2, .nan)), SIMD2(2, 3))
         XCTAssertEqual(LoomSIMD.simd_max(SIMD2<Float>(.nan, 3), SIMD2(2, .nan)), SIMD2(2, 3))
         XCTAssertTrue(LoomSIMD.simd_min(SIMD2<Float>(repeating: .nan), SIMD2(repeating: .nan)).x.isNaN)
@@ -97,7 +99,9 @@ final class VectorMathTests: XCTestCase {
             }
             let a2 = SIMD2(a.x, a.y), b2 = SIMD2(b.x, b.y)
             XCTAssertEqual(LoomSIMD.simd_dot(a2, b2), simd.simd_dot(a2, b2), accuracy: max(1, abs(simd.simd_dot(a2, b2))) * tolerance)
+            XCTAssertEqual(LoomSIMD.simd_length_squared(a2), simd.simd_length_squared(a2), accuracy: max(1, simd.simd_length_squared(a2)) * tolerance)
             XCTAssertEqual(LoomSIMD.simd_length(a2), simd.simd_length(a2), accuracy: max(1, simd.simd_length(a2)) * tolerance)
+            XCTAssertEqual(LoomSIMD.simd_clamp(a2, SIMD2(repeating: 0), SIMD2(repeating: 1)), simd.simd_clamp(a2, SIMD2(repeating: 0), SIMD2(repeating: 1)))
         }
         let special = SIMD3<Float>(-Float.zero, .nan, -.infinity)
         XCTAssertEqual(LoomSIMD.simd_sign(special), simd.simd_sign(special))
