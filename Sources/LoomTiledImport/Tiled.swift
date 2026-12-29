@@ -2,6 +2,7 @@ import Foundation
 import LoomGame
 import LoomWireBytes
 #if os(Windows)
+import CoreFoundation
 import LoomSIMD
 #else
 import simd
