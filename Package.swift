@@ -8,9 +8,17 @@ let windowsPackages: [Package.Dependency] = [
 let windowsCoreDependencies: [Target.Dependency] = [
     .product(name: "Crypto", package: "swift-crypto", condition: .when(platforms: [.windows])),
 ]
+let windowsTiledDependencies: [Target.Dependency] = ["zlib"]
+let tiledLinkerSettings: [LinkerSetting] = []
+let windowsTargets: [Target] = [
+    .systemLibrary(name: "zlib", path: "Sources/WindowsZlib"),
+]
 #else
 let windowsPackages: [Package.Dependency] = []
 let windowsCoreDependencies: [Target.Dependency] = []
+let windowsTiledDependencies: [Target.Dependency] = []
+let tiledLinkerSettings: [LinkerSetting] = [.linkedLibrary("z")]
+let windowsTargets: [Target] = []
 #endif
 
 let package = Package(
@@ -49,7 +57,7 @@ let package = Package(
         .target(name: "LoomGeometry"),
         .target(name: "LoomLayoutMath"),
         .target(name: "LoomGame", dependencies: [.target(name: "LoomSIMD", condition: .when(platforms: [.windows]))]),
-        .target(name: "LoomTiledImport", dependencies: ["LoomGame", "LoomWireBytes", .target(name: "LoomSIMD", condition: .when(platforms: [.windows]))], linkerSettings: [.linkedLibrary("z")]),
+        .target(name: "LoomTiledImport", dependencies: ["LoomGame", "LoomWireBytes", .target(name: "LoomSIMD", condition: .when(platforms: [.windows]))] + windowsTiledDependencies, linkerSettings: tiledLinkerSettings),
         .target(name: "LoomCore", dependencies: ["LoomAtomic", "LoomGame", "LoomWireBytes", .target(name: "LoomSIMD", condition: .when(platforms: [.windows])), .target(name: "LoomGeometry", condition: .when(platforms: [.windows])), .target(name: "LoomLayoutMath", condition: .when(platforms: [.windows]))] + windowsCoreDependencies),
         .target(name: "LoomCompiler", dependencies: ["LoomCore", "LoomGame", "LoomTiledImport"], resources: [.copy("Docs")]),
         .target(name: "LoomUI", dependencies: ["LoomCore", "LoomAtomic"]),
@@ -93,5 +101,5 @@ let package = Package(
         .testTarget(name: "LoomGameTests", dependencies: ["LoomGame", "LoomBenchSupport", "LoomTiledImport", .target(name: "LoomSIMD", condition: .when(platforms: [.windows]))]),
         .testTarget(name: "LoomTests", dependencies: ["LoomCore", "LoomCompiler", "LoomTools"]),
         .testTarget(name: "LoomUITests", dependencies: ["LoomCore", "LoomCompiler", "LoomUI", "LoomTools", "LoomFuzz"]),
-    ]
+    ] + windowsTargets
 )
