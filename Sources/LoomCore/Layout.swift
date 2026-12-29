@@ -1,4 +1,8 @@
+#if os(Windows)
+import LoomLayoutMath
+#else
 import Accelerate
+#endif
 #if canImport(CoreGraphics)
 import CoreGraphics
 #else
@@ -1236,6 +1240,12 @@ public final class LayoutEngine {
     private func refill(_ c: Element, spacing: CGFloat) {
         let n = c.rowCount
         guard n > 0, c.rowHeights.count == n else { return }
+#if os(Windows)
+        let result = RowOffsetMath.refill(heights: c.rowHeights, estimate: c.estimatedRowHeight > 0 ? c.estimatedRowHeight : 44, spacing: spacing, base: c.lazyState.listBase)
+        let offsets = result.offsets
+        c.rowOffsets = offsets
+        c.totalHeight = result.totalHeight
+#else
         let estimate = Double(c.estimatedRowHeight > 0 ? c.estimatedRowHeight : 44)
         var ext = [Double](repeating: 0, count: n + 1)
         var offsets = [CGFloat](repeating: 0, count: n)
@@ -1265,6 +1275,7 @@ public final class LayoutEngine {
         }
         c.rowOffsets = offsets
         c.totalHeight = offsets[n - 1] + CGFloat(ext[n]) - spacing
+#endif
         if let first = c.rowHeights.firstIndex(where: { $0 == 0 && LayoutEngine.measured($0) }) {
             reflow(c, from: first, startY: offsets[first], through: n - 1, spacing: spacing)
         }
@@ -1317,9 +1328,15 @@ public final class LayoutEngine {
                 guard shift != 0 else { return }
                 shifted = true
                 total += CGFloat(shift)
+#if os(Windows)
+                for index in end..<count {
+                    os[index] = RowOffsetMath.shifted(os[index], by: shift)
+                }
+#else
                 os.baseAddress!.withMemoryRebound(to: Double.self, capacity: count) { p in
                     vDSP_vsaddD(p + end, 1, &shift, p + end, 1, vDSP_Length(count - end))
                 }
+#endif
             }
         }
         swap(&offsets, &st.rowOffsets)
