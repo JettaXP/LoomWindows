@@ -1,4 +1,9 @@
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+import LoomGeometry
+#endif
 
 public struct VectorLimits: Hashable {
     public var maxNodes: Int

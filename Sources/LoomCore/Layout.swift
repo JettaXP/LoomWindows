@@ -1,5 +1,9 @@
 import Accelerate
+#if canImport(CoreGraphics)
 import CoreGraphics
+#else
+import Foundation
+#endif
 
 public protocol TextMeasurer: AnyObject {
     func measureText(_ element: Element, maxWidth: CGFloat) -> CGSize

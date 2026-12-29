@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(CoreGraphics)
 import CoreGraphics
+#endif
 
 public enum LoomRuntimeLimits {
     public static let sourceBytes = 1 << 20
