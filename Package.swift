@@ -59,7 +59,7 @@ let package = Package(
         .target(name: "LoomGame", dependencies: [.target(name: "LoomSIMD", condition: .when(platforms: [.windows]))]),
         .target(name: "LoomTiledImport", dependencies: ["LoomGame", "LoomWireBytes", .target(name: "LoomSIMD", condition: .when(platforms: [.windows]))] + windowsTiledDependencies, linkerSettings: tiledLinkerSettings),
         .target(name: "LoomCore", dependencies: ["LoomAtomic", "LoomGame", "LoomWireBytes", .target(name: "LoomSIMD", condition: .when(platforms: [.windows])), .target(name: "LoomGeometry", condition: .when(platforms: [.windows])), .target(name: "LoomLayoutMath", condition: .when(platforms: [.windows]))] + windowsCoreDependencies),
-        .target(name: "LoomCompiler", dependencies: ["LoomCore", "LoomGame", "LoomTiledImport"], resources: [.copy("Docs")]),
+        .target(name: "LoomCompiler", dependencies: ["LoomCore", "LoomGame", "LoomTiledImport", .target(name: "LoomGeometry", condition: .when(platforms: [.windows]))], resources: [.copy("Docs")]),
         .target(name: "LoomUI", dependencies: ["LoomCore", "LoomAtomic"]),
         .target(name: "LoomNavigation"),
         .target(name: "Loom2DAtomics"),

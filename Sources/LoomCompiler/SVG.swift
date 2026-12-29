@@ -1,5 +1,9 @@
 import Foundation
+#if os(Windows)
+import LoomGeometry
+#else
 import CoreGraphics
+#endif
 import LoomCore
 
 public struct SVGError: Error, CustomStringConvertible {
