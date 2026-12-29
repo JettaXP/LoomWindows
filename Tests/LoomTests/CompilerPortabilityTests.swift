@@ -117,7 +117,7 @@ final class CompilerPortabilityTests: XCTestCase {
         let update = runtime.flush()
         XCTAssertTrue(update.needsLayout)
         engine.layout(runtime.root, in: size)
-        XCTAssertEqual(runtime.value(of: "messages")?.asList.count, 3)
+        XCTAssertEqual(runtime.value(of: "messages")?.asList?.count, 3)
         let received = try element("m-3", in: runtime.root)
         XCTAssertGreaterThan(received.frame.height, 0)
         XCTAssertTrue(received.frame.origin.y.isFinite)
