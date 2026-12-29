@@ -35,4 +35,17 @@ final class TiledWireTests: XCTestCase {
         corrupt[corrupt.count - 1] ^= 1
         XCTAssertThrowsError(try LoomTiled.parse(map(corrupt)))
     }
+
+    func testObjectPropertiesKeepBooleansDistinctFromNumbers() throws {
+        let dictionary = #"{"truth":true,"falsehood":false,"zero":0,"one":1,"whole":1.0,"negative":-2,"fraction":1.5,"exponent":1e3,"text":"false","null":null,"array":[],"object":{}}"#
+        let array = #"[{"name":"truth","value":true},{"name":"falsehood","value":false},{"name":"zero","value":0},{"name":"one","value":1},{"name":"whole","value":1.0},{"name":"negative","value":-2},{"name":"fraction","value":1.5},{"name":"exponent","value":1e3},{"name":"text","value":"false"},{"name":"null","value":null},{"name":"array","value":[]},{"name":"object","value":{}}]"#
+        let expected = ["truth": "true", "falsehood": "false", "zero": "0", "one": "1", "whole": "1", "negative": "-2", "fraction": "1.5", "exponent": "1000", "text": "false"]
+        for properties in [dictionary, array] {
+            let source = """
+            {"width":1,"height":1,"tilewidth":16,"tileheight":16,"layers":[{"type":"objectgroup","objects":[{"id":1,"properties":\(properties)}]}]}
+            """
+            let object = try XCTUnwrap(LoomTiled.parse(source).objects.first)
+            XCTAssertEqual(object.properties, expected)
+        }
+    }
 }

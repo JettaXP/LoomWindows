@@ -2,7 +2,6 @@ import Foundation
 import LoomGame
 import LoomWireBytes
 #if os(Windows)
-import CoreFoundation
 import LoomSIMD
 #else
 import simd
@@ -295,7 +294,11 @@ struct LoomTiledParser {
     static func propertyText(_ value: Any) -> String? {
         if let text = value as? String { return text }
         guard let number = value as? NSNumber else { return nil }
+        #if os(Windows)
+        if number === NSNumber(value: true) || number === NSNumber(value: false) { return number.boolValue ? "true" : "false" }
+        #else
         if CFGetTypeID(number) == CFBooleanGetTypeID() { return number.boolValue ? "true" : "false" }
+        #endif
         let double = number.doubleValue
         guard double.isFinite else { return nil }
         if double == double.rounded(), abs(double) < 1e15 { return String(Int64(double)) }
